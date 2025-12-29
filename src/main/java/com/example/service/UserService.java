@@ -21,10 +21,10 @@ import jakarta.transaction.Transactional;
 
 @Service
 public class UserService {
-	private UserRepo ur;
+	private UserRepo userRepository;
 	private ModelMapper modelmapper;
 	public UserService(UserRepo ur,ModelMapper modelmapper) {
-		this.ur=ur;
+		this.userRepository=ur;
 		this.modelmapper=modelmapper;
 	}
 	
@@ -36,51 +36,51 @@ public class UserService {
 		map.setFname(ud.getFname());
 		map.setLname(ud.getLname());
 		map.setNumber(ud.getNumber());
-		UserEntity save = ur.save(map);
+		UserEntity save = userRepository.save(map);
 		return modelmapper.map(save, UserDto.class);	
 	}
 	
-	public List<UserDto> getallactiveusers(){
-		List<UserEntity> allByStatus = ur.findAllByStatus(UserStatus.active);
+	public List<UserDto> getAllActiveUsers(){
+		List<UserEntity> allByStatus = userRepository.findAllByStatus(UserStatus.ACTIVE);
 		List<UserDto> list = allByStatus.stream().map(ue->modelmapper.map(ue,UserDto.class)).toList();
 		return list;
 	}
 	
-	public List<UserDto> getallinactiveusers(){
-		List<UserEntity> byStatus = ur.findAllByStatus(UserStatus.inactive);
+	public List<UserDto> getAllInactiveUsers(){
+		List<UserEntity> byStatus = userRepository.findAllByStatus(UserStatus.INACTIVE);
 		List<UserDto> list = byStatus.stream().map(ue->modelmapper.map(ue,UserDto.class)).toList();
 		return list;
 	}
 	
-	public Optional<UserDto> getuserbyid(Integer id) {
-		Optional<UserEntity> byIdAndStatus = ur.findByIdAndStatus(id,UserStatus.active);
+	public Optional<UserDto> getUserById(Integer id) {
+		Optional<UserEntity> byIdAndStatus = userRepository.findByIdAndStatus(id,UserStatus.ACTIVE);
 		return byIdAndStatus.map(ue->modelmapper.map(ue, UserDto.class));
 	}
 	
 	@Transactional
-	public Optional<UserDto> markasactivebyid(Integer id){
-		Optional<UserEntity> byIdAndStatus = ur.findByIdAndStatus(id,UserStatus.inactive);
+	public Optional<UserDto> markAsActiveById(Integer id){
+		Optional<UserEntity> byIdAndStatus = userRepository.findByIdAndStatus(id,UserStatus.INACTIVE);
 		if(byIdAndStatus.isEmpty()) {return Optional.empty();}
 		UserEntity user = byIdAndStatus.get();
-		user.setStatus(UserStatus.active);
-		UserEntity save = ur.save(user);
+		user.setStatus(UserStatus.ACTIVE);
+		UserEntity save = userRepository.save(user);
 		UserDto map = modelmapper.map(save,UserDto.class);
 		return Optional.of(map);
 	}
 	
 	@Transactional
-	public Optional<UserDto> markasinactivebyid(Integer id){
-		Optional<UserEntity> byIdAndStatus = ur.findByIdAndStatus(id,UserStatus.active);
+	public Optional<UserDto> markAsInactiveById(Integer id){
+		Optional<UserEntity> byIdAndStatus = userRepository.findByIdAndStatus(id,UserStatus.ACTIVE);
 		if(byIdAndStatus.isEmpty()) {return Optional.empty();}
 		UserEntity user = byIdAndStatus.get();
-		user.setStatus(UserStatus.inactive);
-		UserEntity save = ur.save(user);
+		user.setStatus(UserStatus.INACTIVE);
+		UserEntity save = userRepository.save(user);
 		UserDto map = modelmapper.map(save,UserDto.class);
 		return Optional.of(map);
 	}
 	
-	public Optional<UserDto> updateuserbyid(Integer id,UserDto ud){
-		Optional<UserEntity> status = ur.findByIdAndStatus(id,UserStatus.active);
+	public Optional<UserDto> updateUserById(Integer id,UserDto ud){
+		Optional<UserEntity> status = userRepository.findByIdAndStatus(id,UserStatus.ACTIVE);
 		if(status.isEmpty()) {return Optional.empty();}
 		UserEntity entity = status.get();
 		entity.setAdhaar(ud.getAdhaar());
@@ -90,21 +90,21 @@ public class UserService {
 		entity.setFname(ud.getFname());
 		entity.setLname(ud.getLname());
 		entity.setNumber(ud.getNumber());
-		UserEntity save = ur.save(entity);
+		UserEntity save = userRepository.save(entity);
 		UserDto map = modelmapper.map(save,UserDto.class);
 		return Optional.of(map);
 		
 	}
 	
-	public ApiResponse<List<UserDto>> getusersbymonth(LocalDate date){
+	public ApiResponse<List<UserDto>> getUsersByMonth(LocalDate date){
 		if(date.isAfter(LocalDate.now())) {return new ApiResponse<List<UserDto>>(false,"Date cannot be in future",null);}
-		List<UserEntity> list = ur.findinactiveusersbymonth(date);
+		List<UserEntity> list = userRepository.findinactiveusersbymonth(date);
 		List<UserDto> l=list.stream().map(ue->modelmapper.map(ue,UserDto.class)).toList();
 		return new ApiResponse<>(true, "success",l);
 	}
 	
-	public List<UserDto> getnobookissueusers(){
-		List<UserEntity> list = ur.findnobookissueusers();
+	public List<UserDto> getNoBookIssueUsers(){
+		List<UserEntity> list = userRepository.findnobookissueusers();
 		return list.stream().map(ue->modelmapper.map(ue,UserDto.class)).toList();
 		
 	}

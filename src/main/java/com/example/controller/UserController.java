@@ -23,66 +23,66 @@ import jakarta.validation.Valid;
 @RestController
 @RequestMapping("/users")
 public class UserController {
-	private UserService us;
+	private UserService userService;
 	public UserController(UserService us) {
-		this.us=us;
+		this.userService=us;
 	}
 	@PostMapping("/create")
 	public ResponseEntity<UserDto> create(@Valid @RequestBody UserDto ud){
-		UserDto save = us.save(ud);
+		UserDto save = userService.save(ud);
 		return ResponseEntity.status(HttpStatus.CREATED).body(save);
 	}
 	
-	@GetMapping("/getallactiveusers")
-	public ResponseEntity<List<UserDto>> getallactiveusers(){
-		List<UserDto> list = us.getallactiveusers();
+	@GetMapping("/activeusers")
+	public ResponseEntity<List<UserDto>> getAllActiveUsers(){
+		List<UserDto> list = userService.getAllActiveUsers();
 		return ResponseEntity.ok(list);
 	}
 	
-	@GetMapping("/getallinactiveusers")
-	public ResponseEntity<List<UserDto>> getallinactiveusers(){
-		List<UserDto> list = us.getallinactiveusers();
+	@GetMapping("/inactiveusers")
+	public ResponseEntity<List<UserDto>> getaAllInactiveUsers(){
+		List<UserDto> list = userService.getAllInactiveUsers();
 		return ResponseEntity.ok(list);
 	}
 	
-	@GetMapping("/getuserbyid/{id}")
-	public ResponseEntity<UserDto> getuserbyid(@PathVariable Integer id){
-		Optional<UserDto> getuserbyid = us.getuserbyid(id);
+	@GetMapping("/{id}")
+	public ResponseEntity<UserDto> getUserById(@PathVariable Integer id){
+		Optional<UserDto> getuserbyid = userService.getUserById(id);
 		if(getuserbyid.isEmpty()) {return ResponseEntity.status(HttpStatus.NOT_FOUND).build();}
 		return ResponseEntity.ok(getuserbyid.get());
 	}
 	
-	@PutMapping("/markasactivebyid/{id}")
-	public ResponseEntity<UserDto> markasactivebyid(@PathVariable Integer id){
-		Optional<UserDto> markasactivebyid = us.markasactivebyid(id);
+	@PutMapping("/activate/{id}")
+	public ResponseEntity<UserDto> markAsActiveById(@PathVariable Integer id){
+		Optional<UserDto> markasactivebyid = userService.markAsActiveById(id);
 		if(markasactivebyid.isEmpty()) {return ResponseEntity.status(HttpStatus.NOT_FOUND).build();}
 		return ResponseEntity.ok(markasactivebyid.get());
 	}
 	
-	@PutMapping("/markasinactivebyid/{id}")
-	public ResponseEntity<UserDto> markasinactivebyid(@PathVariable Integer id){
-		Optional<UserDto> markasactivebyid = us.markasinactivebyid(id);
+	@PutMapping("/deactivate/{id}")
+	public ResponseEntity<UserDto> markAsInactiveById(@PathVariable Integer id){
+		Optional<UserDto> markasactivebyid = userService.markAsInactiveById(id);
 		if(markasactivebyid.isEmpty()) {return ResponseEntity.status(HttpStatus.NOT_FOUND).build();}
 		return ResponseEntity.ok(markasactivebyid.get());
 	}
 	
-	@PutMapping("/updateuserbyid/{id}")
-	public ResponseEntity<UserDto> updateuserbyid(@Valid @PathVariable Integer id,@RequestBody UserDto ud){
-		Optional<UserDto> updateuserbyid = us.updateuserbyid(id, ud);
+	@PutMapping("/update/{id}")
+	public ResponseEntity<UserDto> updateUserById(@Valid @PathVariable Integer id,@RequestBody UserDto ud){
+		Optional<UserDto> updateuserbyid = userService.updateUserById(id, ud);
 		if(updateuserbyid.isEmpty()) {return ResponseEntity.status(HttpStatus.NOT_FOUND).build();}
 		return ResponseEntity.ok(updateuserbyid.get());
 	}
 	
-	@GetMapping("/getinactiveusersbymonth")
-	public ResponseEntity<ApiResponse<List<UserDto>>> getinactiveusersbymonth(){
-		ApiResponse<List<UserDto>> getusersbymonth = us.getusersbymonth(LocalDate.now().minusMonths(2));
+	@GetMapping("/inactiveusersbymonth")
+	public ResponseEntity<ApiResponse<List<UserDto>>> getInactiveUsersByMonth(){
+		ApiResponse<List<UserDto>> getusersbymonth = userService.getUsersByMonth(LocalDate.now().minusMonths(2));
 		if(!getusersbymonth.isSuccess()) {return ResponseEntity.badRequest().body(getusersbymonth);}
 		return ResponseEntity.ok(getusersbymonth);
 	}
 	
-	@GetMapping("/getnobookissueusers")
-	public ResponseEntity<List<UserDto>> getnobookissueusers(){
-		List<UserDto> list = us.getnobookissueusers();
+	@GetMapping("/nobookissueusers")
+	public ResponseEntity<List<UserDto>> getNoBookIssueUsers(){
+		List<UserDto> list = userService.getNoBookIssueUsers();
 		return ResponseEntity.ok(list);
 	}
 }

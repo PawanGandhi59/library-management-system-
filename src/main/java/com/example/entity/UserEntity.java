@@ -32,7 +32,7 @@ public class UserEntity {
 	private LocalDate dateofmembership=LocalDate.now();
 	@Column(name="user_status")
 	@Enumerated(EnumType.STRING)
-	private UserStatus status=UserStatus.active;
+	private UserStatus status=UserStatus.ACTIVE;
 	@Column(name="adhaar")
 	private String adhaar;
 	public Integer getId() {

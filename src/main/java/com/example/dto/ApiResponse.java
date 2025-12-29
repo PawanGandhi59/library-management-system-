@@ -30,11 +30,10 @@ public class ApiResponse<T> {
 		this.data = data;
 	}
 
-	// No-args constructor (important for Jackson)
+	
     public ApiResponse() {
     }
 
-    // All-args constructor
     public ApiResponse(boolean success, String message, T data) {
         this.success = success;
         this.message = message;

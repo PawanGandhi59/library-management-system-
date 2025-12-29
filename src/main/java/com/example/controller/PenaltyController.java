@@ -25,15 +25,15 @@ import jakarta.validation.Valid;
 @RequestMapping("/penalties")
 public class PenaltyController {
 
-    private final PenaltyService ps;
+    private final PenaltyService penaltyService;
 
     public PenaltyController(PenaltyService ps) {
-        this.ps = ps;
+        this.penaltyService = ps;
     }
 
-    @PutMapping("/pay")
+    @PutMapping("/payment")
     public ResponseEntity<ApiResponse<PenaltyEntity>> payPenalty(@Valid @RequestBody PenaltyDto1 pd) {
-        ApiResponse<PenaltyEntity> response = ps.payPenaltyByTransaction(pd);
+        ApiResponse<PenaltyEntity> response = penaltyService.payPenaltyByTransaction(pd);
 
         if (!response.isSuccess()) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
@@ -42,16 +42,16 @@ public class PenaltyController {
         return ResponseEntity.ok(response);
     }
     
-    @GetMapping("/getusersbyamountandyear/{year}/{amount}")
-    public ResponseEntity<ApiResponse<List<UserPenlatysummaryDto>>> getusers(@PathVariable Integer year,@PathVariable Double amount){
-    	ApiResponse<List<UserPenlatysummaryDto>> list = ps.find(year, amount);
+    @GetMapping("/users/{year}/{amount}")
+    public ResponseEntity<ApiResponse<List<UserPenlatysummaryDto>>> getUsers(@PathVariable Integer year,@PathVariable Double amount){
+    	ApiResponse<List<UserPenlatysummaryDto>> list = penaltyService.find(year, amount);
     	if(!list.isSuccess()) { return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(list);} 
     	return ResponseEntity.ok(list);
     }
     
-    @GetMapping("/getuserswithpendingpenalty")
-    public ResponseEntity<List<UserPendingPenaltyDto>> getuserswithpendongpenalty(){
-    	List<UserPendingPenaltyDto> list = ps.finduserwithpendingpenalty();
+    @GetMapping("/users/pending")
+    public ResponseEntity<List<UserPendingPenaltyDto>> getUsersWithPendingPenalty(){
+    	List<UserPendingPenaltyDto> list = penaltyService.findUserWithPendingPenalty();
     	return ResponseEntity.ok(list);
     }
 }

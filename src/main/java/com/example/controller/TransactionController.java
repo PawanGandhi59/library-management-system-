@@ -18,21 +18,21 @@ import jakarta.validation.Valid;
 @RestController
 @RequestMapping("/transactions")
 public class TransactionController {
-	private TransactionService ts;
+	private TransactionService transactionService;
 	@Autowired
 	public TransactionController(TransactionService ts) {
-		this.ts=ts;
+		this.transactionService=ts;
 	}
 	@PostMapping("/issuebook")
-	public ResponseEntity<ApiResponse<TransactionDto>> issuebook(@Valid @RequestBody TransactionDto td){
-		ApiResponse<TransactionDto> issuebook = ts.issuebook(td);
+	public ResponseEntity<ApiResponse<TransactionDto>> issueBook(@Valid @RequestBody TransactionDto transactionDto){
+		ApiResponse<TransactionDto> issuebook = transactionService.issueBook(transactionDto);
 		if(!issuebook.isSuccess()) {return ResponseEntity.badRequest().body(issuebook);}
 		return ResponseEntity.status(HttpStatus.CREATED).body(issuebook);
 	}
 	
 	@PutMapping("/returnbook")
-	public ResponseEntity<ApiResponse<TransactionDto>> returnbook(@Valid @RequestBody TransactionDto1 td){
-		ApiResponse<TransactionDto> returnbook = ts.returnbook(td);
+	public ResponseEntity<ApiResponse<TransactionDto>> returnBook(@Valid @RequestBody TransactionDto1 transactionDto1){
+		ApiResponse<TransactionDto> returnbook = transactionService.returnBook(transactionDto1);
 		if(!returnbook.isSuccess()) {return ResponseEntity.badRequest().body(returnbook);}
 		return ResponseEntity.status(HttpStatus.OK).body(returnbook);
 	}

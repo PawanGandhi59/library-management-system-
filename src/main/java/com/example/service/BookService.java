@@ -14,73 +14,74 @@ import com.example.repository.BookRepo;
 import jakarta.transaction.Transactional;
 @Service
 public class BookService {
-		private BookRepo br;
+		private BookRepo bookRepository;
 		private ModelMapper modelmapper;
 		public BookService(BookRepo br,ModelMapper modelmapper) {
-			this.br=br;
+			this.bookRepository=br;
 			this.modelmapper=modelmapper;
 		}
 		public BookDto save(BookDto bookdto) {
-			BookEntity be=new BookEntity();
-			be.setTitle(bookdto.getTitle());
-			be.setFname(bookdto.getFname());
-			be.setLname(bookdto.getLname());
-			be.setPubdate(bookdto.getPubdate());
-			be.setPrice(bookdto.getPrice());
-			be.setCategory(bookdto.getCategory());
-			be.setTotalcopies(bookdto.getTotalcopies());
-			be.setAvailablecopies(bookdto.getTotalcopies());
-			BookEntity save = br.save(be);
+//			BookEntity be=new BookEntity();
+//			be.setTitle(bookdto.getTitle());
+//			be.setFname(bookdto.getFname());
+//			be.setLname(bookdto.getLname());
+//			be.setPubdate(bookdto.getPubdate());
+//			be.setPrice(bookdto.getPrice());
+//			be.setCategory(bookdto.getCategory());
+//			be.setTotalcopies(bookdto.getTotalcopies());
+			BookEntity bookEntity = modelmapper.map(bookdto, BookEntity.class);
+			bookEntity.setAvailablecopies(bookdto.getTotalcopies());
+			BookEntity save = bookRepository.save(bookEntity);
 			BookDto dto = modelmapper.map(save, BookDto.class);
 			return dto;
 		}
 		
-		public List<BookDto> getallbooks(){
-			List<BookEntity> all = br.findAllByStatus(BookStatus.active);
+		public List<BookDto> getAllbooks(){
+			List<BookEntity> all = bookRepository.findAllByStatus(BookStatus.ACTIVE);
 			return all.stream().map(bookentity->modelmapper.map(bookentity,BookDto.class)).toList();
 		}
 		
-		public Optional<BookDto> getbyid(int id) {
-			Optional<BookEntity> byId = br.findById(id);
+		public Optional<BookDto> getById(int id) {
+			Optional<BookEntity> byId = bookRepository.findById(id);
 			return byId.map(se->modelmapper.map(se,BookDto.class));
 		}
 		@Transactional
-		public Optional<BookDto> updatebyid(Integer id,BookDto bd){
-			Optional<BookEntity> byId = br.findByIdAndStatus(id,BookStatus.active);
+		public Optional<BookDto> updateById(Integer id,BookDto bookDto){
+			Optional<BookEntity> byId = bookRepository.findByIdAndStatus(id,BookStatus.ACTIVE);
 			if(byId.isEmpty()) {return Optional.empty();}
 			BookEntity be = byId.get();
-			be.setFname(bd.getFname());
-			be.setLname(bd.getLname());
-			be.setPrice(bd.getPrice());
-			be.setTitle(bd.getTitle());
-			be.setPubdate(bd.getPubdate());
-			be.setCategory(bd.getCategory());
-			Integer newtotalcopies = bd.getTotalcopies();
+			be.setFname(bookDto.getFname());
+			be.setLname(bookDto.getLname());
+			be.setPrice(bookDto.getPrice());
+			be.setTitle(bookDto.getTitle());
+			be.setPubdate(bookDto.getPubdate());
+			be.setCategory(bookDto.getCategory());
+			Integer newtotalcopies = bookDto.getTotalcopies();
 			Integer oldtotalcopies = be.getTotalcopies();
-			Integer a=newtotalcopies-oldtotalcopies;
-			be.setTotalcopies(bd.getTotalcopies());
-			be.setAvailablecopies(be.getAvailablecopies()+a);
-			BookEntity save = br.save(be);
+			Integer difference=newtotalcopies-oldtotalcopies;
+			be.setTotalcopies(bookDto.getTotalcopies());
+			be.setAvailablecopies(be.getAvailablecopies()+difference);
+			BookEntity save = bookRepository.save(be);
 		    BookDto map = modelmapper.map(save, BookDto.class);
 		    return Optional.of(map);
 			
 		}
 		@Transactional
-		public Optional<BookDto>  deletebyid(Integer id){
-			Optional<BookEntity> bookdelete = br.findByIdAndStatus(id, BookStatus.active);
+		public Optional<BookDto>  deleteById(Integer id){
+			Optional<BookEntity> bookdelete = bookRepository.findByIdAndStatus(id, BookStatus.ACTIVE);
 			if(bookdelete.isEmpty()) {return Optional.empty();}
 			BookEntity book = bookdelete.get();
-			book.setStatus(BookStatus.removed);
-			BookEntity save = br.save(book);
+			book.setStatus(BookStatus.REMOVED);
+			BookEntity save = bookRepository.save(book);
 			BookDto map = modelmapper.map(save, BookDto.class);
 			return Optional.of(map);
 		}
 		
 		public List<BookDto> searchBooks(String keyword) {
 		    List<BookEntity> books =
-		        br.findByTitleContainingIgnoreCaseAndStatus(
+		    		bookRepository.findByTitleContainingIgnoreCaseAndStatus(
 		            keyword,
-		            BookStatus.active
+		            BookStatus.ACTIVE
 		        );
 
 		    return books.stream()

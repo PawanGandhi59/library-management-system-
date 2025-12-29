@@ -38,7 +38,7 @@ public class TransactionEntity {
 //	private Integer issuedcopies;
     @Column(name="transaction_status")
     @Enumerated(EnumType.STRING)
-	private TransactionStatus status=TransactionStatus.issued;
+	private TransactionStatus status=TransactionStatus.ISSUED;
 	public Integer getId() {
 		return id;
 	}

@@ -52,7 +52,7 @@ public class BookEntity {
 	private Integer availablecopies;
 	@Enumerated(EnumType.STRING)
 	@Column(name = "status")
-	private BookStatus status = BookStatus.active;
+	private BookStatus status = BookStatus.ACTIVE;
 
 	public Integer getId() {
 		return id;

@@ -12,7 +12,7 @@ public class TransactionDto1 {
 	@NotNull(message = "Return date is required")
 	@PastOrPresent(message = "Return date should be in past or present cannot be in future")
 	private LocalDate returndate; 
-	private TransactionStatus status=TransactionStatus.returned;
+	private TransactionStatus status=TransactionStatus.RETURNED;
 	public Integer getId() {
 		return id;
 	}

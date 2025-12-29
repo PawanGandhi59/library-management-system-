@@ -27,49 +27,49 @@ import jakarta.validation.Valid;
 @RestController
 @RequestMapping("/books")
 public class BookController {
-	private BookService bs;
+	private BookService bookService;
 	@Autowired
 	public BookController(BookService bs) {
-		this.bs=bs;
+		this.bookService=bs;
 	}
 	@PostMapping("/create")
 	public ResponseEntity<BookDto> create(@Valid @RequestBody BookDto bookdto){
-		 BookDto save = bs.save(bookdto);
+		 BookDto save = bookService.save(bookdto);
 		 return ResponseEntity.status(HttpStatus.CREATED).body(save);
 	}
 	
-	@GetMapping("/getallbooks")
-	public ResponseEntity<List<BookDto>> getall(){
-		List<BookDto> getallbooks = bs.getallbooks();
+	@GetMapping("/")
+	public ResponseEntity<List<BookDto>> getAll(){
+		List<BookDto> getallbooks = bookService.getAllbooks();
 		return ResponseEntity.status(HttpStatus.OK).body(getallbooks);
 	}
 	
-	@GetMapping("/getbyid/{id}")
+	@GetMapping("/{id}")
 	public ResponseEntity<BookDto> get(@PathVariable int id){
-		Optional<BookDto> getbyid = bs.getbyid(id);
+		Optional<BookDto> getbyid = bookService.getById(id);
 		if(getbyid.isEmpty()) {
 			return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
 		}
 		return ResponseEntity.ok(getbyid.get());
 	}
 	
-	@PutMapping("/updatebyid/{id}")
+	@PutMapping("/update/{id}")
 	public ResponseEntity<BookDto> update(@Valid @PathVariable Integer id,@RequestBody BookDto bd){
-		Optional<BookDto> updatebyid = bs.updatebyid(id,bd);
+		Optional<BookDto> updatebyid = bookService.updateById(id,bd);
 		if(updatebyid.isEmpty()) {return ResponseEntity.status(HttpStatus.NOT_FOUND).build();}
 		return ResponseEntity.ok(updatebyid.get());
 	}
 	
-	@PatchMapping("/deletebyid/{id}")
+	@PatchMapping("/delete/{id}")
 	public ResponseEntity<BookDto> delete(@PathVariable Integer id){
-		Optional<BookDto> deletebyid = bs.deletebyid(id);
+		Optional<BookDto> deletebyid = bookService.deleteById(id);
 		if(deletebyid.isEmpty()) {return ResponseEntity.status(HttpStatus.NOT_FOUND).build();}
 		return ResponseEntity.ok(deletebyid.get());
 	}
 	
-	@GetMapping("/getbookscontainingkeyword/{keyword}")
-	public ResponseEntity<List<BookDto>> getbooksbykeyword(@PathVariable String keyword){
-		List<BookDto> books = bs.searchBooks(keyword);
+	@GetMapping("/search/{keyword}")
+	public ResponseEntity<List<BookDto>> getBooksByKeyword(@PathVariable String keyword){
+		List<BookDto> books = bookService.searchBooks(keyword);
 		return ResponseEntity.ok(books);
 	}
 }

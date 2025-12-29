@@ -20,40 +20,40 @@ import jakarta.transaction.Transactional;
 @Service
 public class PenaltyService {
 
-    private final PenaltyRepo pr;
+    private final PenaltyRepo penaltyRepository;
 
     public PenaltyService(PenaltyRepo pr) {
-        this.pr = pr;
+        this.penaltyRepository = pr;
     }
 
     @Transactional
-    public ApiResponse<PenaltyEntity> payPenaltyByTransaction(PenaltyDto1 pd) {
-        Optional<PenaltyEntity> optionalPenalty = pr.findByTransactionid_Id(pd.getTransactionid());
+    public ApiResponse<PenaltyEntity> payPenaltyByTransaction(PenaltyDto1 penaltyDto1) {
+        Optional<PenaltyEntity> optionalPenalty = penaltyRepository.findByTransactionid_Id(penaltyDto1.getTransactionid());
 
         if (optionalPenalty.isEmpty()) {
             return new ApiResponse<>(false, "Penalty not found for transaction ", null);
         }
 
         PenaltyEntity penalty = optionalPenalty.get();
-        if(penalty.getStatus()==PenaltyStatus.paid) {return new ApiResponse<>(false,"Penalty is already paid no pending amount",null);}
+        if(penalty.getStatus()==PenaltyStatus.PAID) {return new ApiResponse<>(false,"Penalty is already paid no pending amount",null);}
 
-        double newPaid = penalty.getPaidamount() + pd.getPaidamount();
+        double newPaid = penalty.getPaidamount() + penaltyDto1.getPaidamount();
 
         if (newPaid == penalty.getPenaltyamount()) {
             penalty.setPaidamount(newPaid);
-            penalty.setStatus(PenaltyStatus.paid);
-            penalty.setPaiddate(pd.getPaiddate());
+            penalty.setStatus(PenaltyStatus.PAID);
+            penalty.setPaiddate(penaltyDto1.getPaiddate());
         } 
         else if(newPaid>penalty.getPenaltyamount()) {
-        	Double p=penalty.getPenaltyamount()-penalty.getPaidamount();
-        	return new ApiResponse<>(false, "you have to pay "+ p+"and you paid "+pd.getPaidamount(), null);
+        	Double totalPendingPenalty=penalty.getPenaltyamount()-penalty.getPaidamount();
+        	return new ApiResponse<>(false, "you have to pay "+ totalPendingPenalty+"and you paid "+penaltyDto1.getPaidamount(), null);
         }     
         else {
             penalty.setPaidamount(newPaid);
-            penalty.setStatus(PenaltyStatus.partially_paid);
+            penalty.setStatus(PenaltyStatus.PARTIALLY_PAID);
         }
 
-        PenaltyEntity saved = pr.save(penalty);
+        PenaltyEntity saved = penaltyRepository.save(penalty);
         return new ApiResponse<>(true, "Penalty updated successfully", saved);
     }
     
@@ -61,11 +61,11 @@ public class PenaltyService {
     	int value = Year.now().getValue();
     	if(year>value) { return new ApiResponse<>(false,"Enter correct year",null);}
     	if(amount<=0) {return new ApiResponse<>(false,"Enter correct amount it should be greater than 0",null);}
-    	List<UserPenlatysummaryDto> list = pr.finduserswithpenltyabove(year, amount);
+    	List<UserPenlatysummaryDto> list = penaltyRepository.finduserswithpenltyabove(year, amount);
     	return new ApiResponse<>(true,"success",list);
     }
     
-    public List<UserPendingPenaltyDto> finduserwithpendingpenalty(){
-    	return pr.finduserswithpendingpenalty();
+    public List<UserPendingPenaltyDto> findUserWithPendingPenalty(){
+    	return penaltyRepository.finduserswithpendingpenalty();
     }
  }

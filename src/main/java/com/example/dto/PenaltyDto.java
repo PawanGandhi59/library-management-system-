@@ -20,7 +20,6 @@ public class PenaltyDto {
 	private PenaltyStatus status;
 	private LocalDate createddate;
 	@NotNull(message = "Paid date is required")
-	@Positive(message = "Paid amount should be positive number")
 	private LocalDate paiddate;
 	public Integer getId() {
 		return id;

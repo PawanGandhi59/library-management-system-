@@ -1,7 +1,7 @@
 package com.example.entity;
 
 public enum PenaltyStatus {
-	paid,
-	unpaid,
-	partially_paid
+	PAID,
+	UNPAID,
+	PARTIALLY_PAID
 }
